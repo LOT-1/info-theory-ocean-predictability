@@ -37,9 +37,12 @@ task2/     全部实验代码、结果 JSON、运行日志与基线快照
 
 ## 复现
 
-- 环境：Python 3.13.14，NumPy 2.5.5，pandas 3.1.1，matplotlib 3.11.2（仅 CPU）
-- 随机种子统一为 20241231；所有结果 JSON 重跑逐位一致
-- 依次运行 `task2/` 下各脚本即可逐项复算报告数值
+- 环境：Python 3.13.14，依赖见 `task2/requirements.txt`（numpy 2.5.5 / pandas 3.1.1 / matplotlib 3.11.2 / scipy 1.18.1，仅 CPU）
+- **一键复现**：`cd task2 && python run_all.py`
+  按依赖顺序运行全部 8 个实验脚本（约 10 分钟），随后将 7 个结果 JSON
+  与 `_baseline/` 快照逐位比对，任何不一致即报错退出。
+  加 `--check` 可只做比对、不重跑。
+- 随机种子统一为 20241231；当前快照下全部结果重跑逐位一致
 - 报告编译：`xelatex → bibtex → xelatex ×2`
 
 数据来自 NOAA 国家浮标数据中心（公共领域）。
