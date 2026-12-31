@@ -1,0 +1,14 @@
+wave tertiles: 0.4900 / 0.8700 m | wind tertiles: 3.6000 / 5.8333 m/s
+wave valid 8771 | wind valid 8779 | both valid 8771
+n(train, all valid)=6138
+H0=1.5849 | H(X|X)=~ 0.3955 | I(X_t;X_{t-1})=1.1894
+I(X_t;X_{t-1},W_{t-1})=1.2151 | I(X_t;W_{t-1})=0.2753
+CMI=I(X_t;W_{t-1}|X_{t-1})=0.0257 | 交互信息=-0.2496
+n(test aligned)=1299
+x1   | test CE=0.4831 acc=0.9092 n=1299
+x1w  | test CE=0.4493 acc=0.9092 n=1299
+x4w  | test CE=0.4466 acc=0.9099 n=1299
+contexts: x1=3 x1w=9 x4w=96
+MBB L=48 | x1 - x1w mean=0.0339 CI95=[0.0148, 0.0511]
+========================================================================
+Wrote wind_results.json

@@ -237,6 +237,45 @@ def main():
     for k, v in enumerate(ens["confusion_m2"]["per_class_ce"]):
         ck(f"逐类 CE 类{k}", v, [0.3876, 0.3796, 0.1323][k])
 
+    print("== CTW / LZ78 普适熵率估计 ==")
+    uni = json.load(open(HERE / "universal_results.json"))
+    scan = {r[0]: r for r in uni["ctw_depth_scan"]}
+    for D, val in [(4, 0.4578), (8, 0.4490), (12, 0.4462), (16, 0.4455), (24, 0.4454)]:
+        ck(f"CTW D={D} 熵率估计", scan[D][1], val)
+    ck("CTW 测试 CE", uni["ctw_main"]["test_ce"], 0.5123)
+    ck("LZ78 熵率估计", uni["lz78"]["train_per_symbol"], 1.2056)
+    N_CHECK += 1
+    kc = uni["kt_check"]
+    if abs(kc["kt_bits"] - kc["ctw0_bits"]) > 1e-6:
+        FAILS.append("KT 一致性自检")
+        print("FAIL KT 一致性自检: %.6f vs %.6f" % (kc["kt_bits"], kc["ctw0_bits"]))
+    else:
+        print("ok   KT 一致性自检（D=0 与解析 KT 逐位一致）")
+
+    print("== 风速边际信息 ==")
+    wd = json.load(open(HERE / "wind_results.json"))
+    wtr = wd["train"]
+    ck("风速三分位 q1", wd["wind_tertiles"][0], 3.6)
+    ck("风速三分位 q2", wd["wind_tertiles"][1], 5.8333)
+    ck("同口径 I(X_t;X_{t-1})", wtr["I_x1"], 1.1894)
+    ck("I(X_t;X_{t-1},W_{t-1})", wtr["I_x1w"], 1.2151)
+    ck("I(X_t;W_{t-1})", wtr["I_w"], 0.2753)
+    ck("CMI", wtr["cmi"], 0.0257)
+    ck("交互信息", wtr["interaction"], -0.2496)
+    wte = wd["models"]["test"]
+    ck("风速 x1 test CE", wte["x1"][0], 0.4831)
+    ck("风速 x1w test CE", wte["x1w"][0], 0.4493)
+    ck("风速 x4w test CE", wte["x4w"][0], 0.4466)
+    ck("风速 x4w test Acc", wte["x4w"][1], 0.9099)
+    ck("风速 MBB mean", wd["mbb"]["mean"], 0.0339)
+    lo, hi = wd["mbb"]["ci95"]
+    N_CHECK += 1
+    if not (abs(lo - 0.0148) < 1e-3 and abs(hi - 0.0511) < 1e-3):
+        FAILS.append("风速 MBB 置信区间")
+        print(f"FAIL 风速 MBB CI: [{lo:.4f},{hi:.4f}] vs [0.0148,0.0511]")
+    else:
+        print("ok   风速 MBB CI [0.0148, 0.0511]")
+
     print("== 派生差值反算（正文引用）==")
     ck("1.1018 = 1.5814-0.4796", res["0"]["test"][0] - res["1"]["test"][0], 1.1018)
     ck("0.1307 = 1.5814-1.4507", res["0"]["test"][0] - rm_ce, 0.1307)
@@ -253,6 +292,11 @@ def main():
         print("note  JEPA I(Z;X) 已在运行日志段核验，此处跳过")
     ck("0.1359 = 1.2092-1.0733", 1.2092 - jv["I_Z_Y"], 0.1359)
     ck("0.0034 = 1.2126-1.2092", 1.2126 - 1.2092, 0.0034)
+    ck("0.0339 = 0.4831-0.4493", wte["x1"][0] - wte["x1w"][0], 0.0339)
+    ck("0.0257 = 1.2151-1.1894", wtr["I_x1w"] - wtr["I_x1"], 0.0257)
+    ent4mm = ent[4][2]
+    ck("0.0688 = 0.4454-0.3766", scan[24][1] - ent4mm, 0.0688)
+    ck_ratio("风速信息保留比（CMI/IW）", wtr["cmi"], wtr["I_w"], 9.3)
 
     print()
     print(f"共 {N_CHECK} 项核验，{'全部通过' if not FAILS else '失败 ' + str(len(FAILS)) + ' 项: ' + ', '.join(FAILS)}")

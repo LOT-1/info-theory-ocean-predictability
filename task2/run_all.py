@@ -20,6 +20,8 @@ JSON_NAMES = [
     "upgrade_mlp_results.json",
     "audit_mlp_controls.json",
     "ensemble_results.json",
+    "universal_results.json",
+    "wind_results.json",
 ]
 SCRIPTS = [
     "experiment.py",          # 主对照：K=0~12、打乱、滚动边缘、季度、AEP、时域
@@ -30,6 +32,8 @@ SCRIPTS = [
     "upgrade_mlp.py",         # 连续输入信息集替换 M1~M4
     "audit_mlp_controls.py",  # M2 打乱对照与输入消融
     "upgrade_ensemble.py",    # 组合、温度缩放、逐月剖面、混淆矩阵
+    "universal_entropy.py",   # CTW 与 LZ78 普适熵率估计
+    "wind_experiment.py",     # 风速条件互信息与模型对照
 ]
 
 

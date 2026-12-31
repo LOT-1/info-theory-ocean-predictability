@@ -1,0 +1,10 @@
+check D=0 == KT: ok (11300.567913 vs 11300.567913 bits)
+CTW D= 4 | nodes=   27 | train 0.4578 bits/符号
+CTW D= 8 | nodes=  216 | train 0.4490 bits/符号
+CTW D=12 | nodes=  975 | train 0.4462 bits/符号
+CTW D=16 | nodes= 2792 | train 0.4455 bits/符号
+CTW D=24 | nodes=11139 | train 0.4454 bits/符号
+CTW D=24 | 测试对齐 n=1299 | test CE=0.5123 | 全序列 0.4592 bits/符号
+LZ78 | n_bits=12282 | phrases=545 | train 1.2056 bits/符号
+========================================================================
+Wrote universal_results.json
