@@ -45,7 +45,8 @@ task2/     全部实验代码、结果 JSON、运行日志与基线快照
 - 环境：Python 3.13.14，依赖见 `task2/requirements.txt`（numpy 2.5.5 / pandas 3.1.1 / matplotlib 3.11.2 / scipy 1.18.1，仅 CPU）
 - **一键复现**：`cd task2 && python run_all.py`
   按依赖顺序运行全部 8 个实验脚本（约 10 分钟），随后将 7 个结果 JSON
-  与 `_baseline/` 快照逐位比对，任何不一致即报错退出。
+  与 `_baseline/` 快照做数值比对（容差 1e-6，覆盖跨平台浮点尾数噪声），
+  任何超出容差的不一致即报错退出。
   加 `--check` 可只做比对、不重跑。
 - **报告数值核验**：`cd task2 && python verify_report.py`
   自动核对报告正文与全部表格引用的 144 个数值及其派生差值，全部通过时退出码 0。

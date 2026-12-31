@@ -47,9 +47,37 @@ def run_scripts():
 def compare():
     import json
 
+    TOL = 1e-6  # 跨平台（Windows/Linux BLAS）浮点尾数噪声远小于此；真正的数值错误会在 1e-3 量级
+
     if not BASELINE.is_dir():
         print("[warn] 无 _baseline 快照，跳过比对", flush=True)
         return
+
+    def diff(a, b, path, worst):
+        """返回差异列表；worst 记录 (最大绝对差, 路径)。"""
+        out = []
+        if isinstance(a, dict) and isinstance(b, dict):
+            for k in sorted(set(a) | set(b)):
+                if k not in a or k not in b:
+                    out.append(f"{path}.{k}: 仅一侧存在")
+                else:
+                    out += diff(a[k], b[k], f"{path}.{k}", worst)
+        elif isinstance(a, list) and isinstance(b, list):
+            if len(a) != len(b):
+                out.append(f"{path}: 长度 {len(a)} vs {len(b)}")
+            else:
+                for i, (x, y) in enumerate(zip(a, b)):
+                    out += diff(x, y, f"{path}[{i}]", worst)
+        elif isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool) and not isinstance(b, bool):
+            d = abs(a - b)
+            if d > worst[0]:
+                worst[0], worst[1] = d, path
+            if d > TOL:
+                out.append(f"{path}: {a} vs {b} (diff {d:.3g})")
+        elif a != b:
+            out.append(f"{path}: {a!r} vs {b!r}")
+        return out
+
     all_ok = True
     for name in JSON_NAMES:
         base = BASELINE / name
@@ -58,13 +86,16 @@ def compare():
             print(f"[warn] {name} 缺文件，跳过", flush=True)
             all_ok = False
             continue
-        a = json.dumps(json.load(base.open(encoding="utf-8")), sort_keys=True)
-        b = json.dumps(json.load(cur.open(encoding="utf-8")), sort_keys=True)
-        ok = a == b
+        worst = [0.0, ""]
+        diffs = diff(json.load(base.open(encoding="utf-8")),
+                     json.load(cur.open(encoding="utf-8")), "$", worst)
+        ok = not diffs
         all_ok &= ok
-        print(f"[{'一致' if ok else '不一致'}] {name}", flush=True)
+        tag = "一致" if ok else f"不一致（{len(diffs)} 项）"
+        extra = "" if ok else "；示例: " + "; ".join(diffs[:3])
+        print(f"[{tag}] {name}  最大偏差 {worst[0]:.2g} @ {worst[1]}{extra}", flush=True)
     if all_ok:
-        print("\n全部结果 JSON 与基线逐位一致：可复现性成立。", flush=True)
+        print(f"\n全部结果 JSON 与基线一致（容差 {TOL:g}）：可复现性成立。", flush=True)
     else:
         print("\n存在不一致项，请检查。", flush=True)
         sys.exit(2)

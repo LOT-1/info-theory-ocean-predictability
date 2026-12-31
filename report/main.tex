@@ -289,7 +289,7 @@ M2 相对 M1 的交叉熵差为 $-0.1953$，移动块自助在块长 $L=12,24,48
 
 \section{复现说明与 AI 辅助范围}
 {\sloppy
-运行环境为 Python 3.13.14、NumPy 2.5.5、pandas 3.1.1、matplotlib 3.11.2，仅使用 CPU。随机种子统一为 20241231。配套代码为 \texttt{experiment.py}、\texttt{core\_repro.py}、\texttt{ai\_experiment.py}、\texttt{jepa\_experiment.py}、\texttt{upgrade\_experiment.py}、\texttt{upgrade\_mlp.py}、\texttt{audit\_mlp\_controls.py}、\texttt{upgrade\_ensemble.py}，依次对应主对照、核心复现、监督 MLP、JEPA、回溯退避与季节自适应、连续输入、打乱对照与稳健性检验、信息源组合与逐月剖面；运行日志与 JSON 结果同名保存。全部数值由上述脚本在真实数据上实跑得到，可逐项复算；另有 \texttt{run\_all.py} 一键重跑全部脚本并与基线快照逐位比对，\texttt{verify\_report.py} 自动核对正文与表格引用的全部数值（144 项），\texttt{get\_data.py} 重新下载数据并校验 SHA-256。编译顺序为 \texttt{xelatex $\to$ bibtex $\to$ xelatex $\times$ 2}。
+运行环境为 Python 3.13.14、NumPy 2.5.5、pandas 3.1.1、matplotlib 3.11.2，仅使用 CPU。随机种子统一为 20241231。配套代码为 \texttt{experiment.py}、\texttt{core\_repro.py}、\texttt{ai\_experiment.py}、\texttt{jepa\_experiment.py}、\texttt{upgrade\_experiment.py}、\texttt{upgrade\_mlp.py}、\texttt{audit\_mlp\_controls.py}、\texttt{upgrade\_ensemble.py}，依次对应主对照、核心复现、监督 MLP、JEPA、回溯退避与季节自适应、连续输入、打乱对照与稳健性检验、信息源组合与逐月剖面；运行日志与 JSON 结果同名保存。全部数值由上述脚本在真实数据上实跑得到，可逐项复算；另有 \texttt{run\_all.py} 一键重跑全部脚本并与基线快照做数值比对（容差 $10^{-6}$，覆盖跨平台浮点尾数噪声），\texttt{verify\_report.py} 自动核对正文与表格引用的全部数值（144 项），\texttt{get\_data.py} 重新下载数据并校验 SHA-256。编译顺序为 \texttt{xelatex $\to$ bibtex $\to$ xelatex $\times$ 2}。
 
 AI 辅助范围：数据下载与格式解析、实验脚本编写、结果汇总与绘图由 AI 辅助完成；选题判断、信息论公式核对、非平稳性与打乱对照的解释及局限讨论由作者复核并负责。
 }
