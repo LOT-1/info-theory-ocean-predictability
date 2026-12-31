@@ -1,0 +1,263 @@
+# -*- coding: utf-8 -*-
+"""自动核验报告《海洋波高的可预测性分析》中引用的全部数值。
+
+对 main.pdf 正文引用的每一个关键数值，从实验结果 JSON 中读取原始值，
+按报告的四位小数舍入口径逐一比对；同时反算正文出现的派生差值与比例。
+全部通过时退出码为 0，任何不一致即退出码 1。
+
+用法：
+    python verify_report.py
+"""
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+TOL = 5e-4  # 报告统一保留四位小数，比对容差 5e-4
+
+FAILS = []
+N_CHECK = 0
+
+
+def ck(name, got, expect):
+    """got: JSON 原始值；expect: 报告中引用的（四位小数）数值。"""
+    global N_CHECK
+    N_CHECK += 1
+    ok = got is not None and abs(got - expect) < TOL
+    if not ok:
+        FAILS.append(name)
+        print(f"FAIL {name}: json={got} report={expect}")
+    else:
+        print(f"ok   {name}: {expect}")
+
+
+def ck_ratio(name, num, den, expect_pct):
+    global N_CHECK
+    N_CHECK += 1
+    if den is None or den == 0:
+        FAILS.append(name)
+        print(f"FAIL {name}: denominator missing")
+        return
+    pct = 100.0 * num / den
+    if abs(pct - expect_pct) > 0.5:
+        FAILS.append(name)
+        print(f"FAIL {name}: {num}/{den}={pct:.1f}% report={expect_pct}%")
+    else:
+        print(f"ok   {name}: {expect_pct}%")
+
+
+def main():
+    global N_CHECK
+    main_r = json.load(open(HERE / "results.json"))
+    ai = json.load(open(HERE / "ai_results.json"))
+    jepa = json.load(open(HERE / "jepa_results.json"))
+    up = json.load(open(HERE / "upgrade_results.json"))
+    mlp = json.load(open(HERE / "upgrade_mlp_results.json"))
+    ens = json.load(open(HERE / "ensemble_results.json"))
+    aud = json.load(open(HERE / "audit_mlp_controls.json"))
+
+    print("== 主表（表 2，autoref tab:main）==")
+    res = main_r["results"]
+    ck("K=0 val CE", res["0"]["val"][0], 1.5822)
+    ck("K=0 val Acc", res["0"]["val"][1], 0.4798)
+    ck("K=0 test CE", res["0"]["test"][0], 1.5814)
+    ck("K=0 test Acc", res["0"]["test"][1], 0.4973)
+    ck("K=1 val CE", res["1"]["val"][0], 0.4457)
+    ck("K=1 test CE", res["1"]["test"][0], 0.4796)
+    ck("K=1 test Acc", res["1"]["test"][1], 0.9100)
+    ck("K=2 test CE", res["2"]["test"][0], 0.4739)
+    ck("K=3 test CE", res["3"]["test"][0], 0.4642)
+    ck("K=4 val CE", res["4"]["val"][0], 0.4225)
+    ck("K=4 test CE", res["4"]["test"][0], 0.4667)
+    ck("K=6 test CE", res["6"]["test"][0], 0.4777)
+    ck("K=8 test CE", res["8"]["test"][0], 0.5085)
+    ck("K=12 test CE", res["12"]["test"][0], 0.6100)
+    ck("时间打乱 test CE", main_r["shuffle_test"][0], 1.5874)
+    rm = main_r["rolling_marginal"]
+    rm_ce = rm[0] if isinstance(rm, list) else rm["test_ce"]
+    ck("滚动边缘 test CE", rm_ce, 1.4507)
+    ck("滚动边缘 test Acc", rm[1] if isinstance(rm, list) else rm["test_acc"], 0.4243)
+
+    print("== 熵与互信息表（表 3）==")
+    ent = {r[0]: r for r in main_r["entropy_rows"]}
+    for k, h, hmm, i in [(1, 0.3950, 0.3956, 1.1899), (2, 0.3847, 0.3859, 1.2002),
+                         (3, 0.3772, 0.3795, 1.2077), (4, 0.3723, 0.3766, 1.2126),
+                         (6, 0.3573, 0.3655, 1.2276), (8, 0.3396, 0.3508, 1.2454)]:
+        ck(f"K={k} H", ent[k][1], h)
+        ck(f"K={k} H_MM", ent[k][2], hmm)
+        ck(f"K={k} I", ent[k][6], i)
+    ck("训练集边缘熵 H0", main_r["H0"], 1.5849)
+    ck("q1", main_r["q1"], 0.49)
+    ck("q2", main_r["q2"], 0.87)
+
+    print("== AEP 表（表 4）==")
+    aep = {r[0]: r for r in main_r["aep"]}
+    for n, nblk, mean, sd in [(12, 421, 0.4820, 0.4437), (24, 201, 0.4920, 0.3593),
+                              (48, 92, 0.5039, 0.2843), (72, 57, 0.5124, 0.2412),
+                              (168, 16, 0.5217, 0.1573), (336, 4, 0.4864, 0.0678)]:
+        ck(f"AEP n={n} 块数", aep[n][1], nblk)
+        ck(f"AEP n={n} 均值", aep[n][2], mean)
+        ck(f"AEP n={n} 标准差", aep[n][3], sd)
+
+    print("== 预测时域 ==")
+    hz = {r[0]: r for r in main_r["horizon"]}
+    ck("h=12 CE", hz[12][1], 1.2933)
+    ck("h=24 CE", hz[24][1], 1.5301)
+    ck("h=48 CE", hz[48][1], 1.6380)
+    ck("h=48 Acc", hz[48][2], 0.3760)
+
+    print("== 季度非平稳 ==")
+    ver = json.load(open(HERE / "verification.json"))
+    tvd = ver["offline_verified_values"]["quarterly_total_variation_distance_to_train"]
+    for k in ["Q1", "Q2", "Q3", "Q4"]:
+        ck(f"季度 {k} TVD", tvd[k], {"Q1": 0.281, "Q2": 0.065, "Q3": 0.2088, "Q4": 0.1888}[k])
+    qh = [main_r["quarterly"][k][3] for k in main_r["quarterly"]]
+    N_CHECK += 1
+    if abs(min(qh) - 0.3515) > TOL or abs(max(qh) - 0.4759) > TOL:
+        FAILS.append("季度一阶条件熵范围")
+        print(f"FAIL 季度条件熵范围: [{min(qh):.4f},{max(qh):.4f}] vs [0.3515,0.4759]")
+    else:
+        print("ok   季度一阶条件熵范围 [0.3515, 0.4759]")
+
+    print("== AI 表（表 5）==")
+    d = {r["d"]: r for r in ai}
+    for k, vce, tce, acc, hz_, iz in [(2, 0.4246, 0.4632, 0.9092, 1.5849, 1.1894),
+                                      (4, 0.4185, 0.4591, 0.9092, 1.9005, 1.2003),
+                                      (8, 0.4158, 0.4529, 0.9107, 2.4279, 1.2062)]:
+        ck(f"MLP d={k} val CE", d[k]["val_ce"], vce)
+        ck(f"MLP d={k} test CE", d[k]["test_ce"], tce)
+        ck(f"MLP d={k} test Acc", d[k]["test_acc"], acc)
+        ck(f"MLP d={k} H(Z)", d[k]["H_Z"], hz_)
+        ck(f"MLP d={k} I(Z;X)", d[k]["I_Z_Y"], iz)
+    ck("JEPA test CE", jepa["test_ce"], 0.4785)
+    jv = ver["offline_verified_values"]["jepa_no_regularization_ablation"]
+    ck("JEPA 消融 test CE", jv["test_ce"], 0.4949)
+    ck("JEPA 消融 H(Z)", jv["H_Z"], 1.9028)
+    ck("JEPA 消融 I(Z;X)", jv["I_Z_Y"], 1.0733)
+    ck("JEPA 消融 维数标准差下界", jv["dim_std_range"][0], 0.062)
+    # JEPA 带正则的 H(Z)/I(Z;X) 记录在运行日志中
+    import re
+    log = (HERE / "jepa_run_log.txt").read_text(encoding="utf-8")
+    m = re.search(r"H\(Z\)=(\d+\.\d+) \| I\(Z;C\)=\d+\.\d+ \| I\(Z;X_t\)=(\d+\.\d+)", log)
+    N_CHECK += 1
+    if not m:
+        FAILS.append("JEPA 日志解析")
+        print("FAIL JEPA 日志解析: 未找到 H(Z)/I(Z;X_t) 行")
+    else:
+        ck("JEPA H(Z)", float(m.group(1)), 2.6709)
+        ck("JEPA I(Z;X)", float(m.group(2)), 1.2092)
+        ck_ratio("JEPA 保留比", float(m.group(2)), 1.2126, 99.72)
+
+    print("== 对齐排行榜（表 6，n=1299）==")
+    al = up["aligned"]
+    ck("aligned n", al["n"], 1299)
+    ck("aligned K1", al["K1"], 0.4831)
+    ck("aligned K3", al["K3"], 0.4654)
+    ck("aligned K4", al["K4"], 0.4667)
+    ck("aligned WB_K4", al["WB_K4"], 0.4625)
+    ck("aligned ABS_K4", al["ABS_K4"], 0.4642)
+    ck("aligned ROLL", al["ROLL"], 0.4839)
+    ck("aligned MONTH", al["MONTH"], 0.4837)
+
+    print("== 分箱 / KSG 互信息 ==")
+    bins = {e["bins"]: e for e in up["binned_mi"]}
+    ck("3 箱 MI（=一阶）", bins[3]["mi_train"], 1.1899)
+    ck("48 箱 plug-in MI", bins[48]["mi_train"], 2.8574)
+    ck("48 箱 Miller-Madow MI", bins[48]["mi_train_mm"], 2.8059)
+    ksg = {r["k"]: r for r in up["ksg_mi"]}
+    ck("KSG k=5 train", ksg[5]["mi_train"], 4.3079)
+    ck("KSG k=5 test", ksg[5]["mi_test"], 3.4375)
+    ck_ratio("离散化保留比（vs 48 箱 MM）", 1.1899, 2.8059, 42)
+    ck_ratio("离散化保留比（vs KSG k=5）", 1.1899, 4.3079, 28)
+
+    print("== M1~M4 与消融 ==")
+    rows = mlp["rows"]
+    ck("M1 test CE", rows["M1"]["test_ce"], 0.4529)
+    ck("M2 val CE", rows["M2"]["val_ce"], 0.2823)
+    ck("M2 test CE", rows["M2"]["test_ce"], 0.257645)
+    ck("M2 test Acc", rows["M2"]["test_acc"], 0.9207)
+    ck("M3 test CE", rows["M3"]["test_ce"], 0.2616)
+    ck("M4 test CE", rows["M4"]["test_ce"], 0.2888)
+    ck("M2 仅最近 1 小时", rows.get("M2_last1", {}).get("test_ce", aud["rows"]["M2_last1"]["test_ce"]), 0.2895)
+    ck("M2 去掉最近 1 小时", aud["rows"]["M2_nolast"]["test_ce"], 0.4507)
+    ck("M2 打乱 test CE", aud["rows"]["M2_shuffle"]["test_ce"], 0.2555)
+    ck("M2-M1 差（bootstrap mean）", aud["bootstrap"]["L48"]["mean"], -0.1953)
+    N_CHECK += 1
+    lo, hi = aud["bootstrap"]["L48"]["ci95"]
+    if not (abs(lo - (-0.2395)) < 1e-3 and abs(hi - (-0.1506)) < 1e-3):
+        FAILS.append("M2-M1 L48 置信区间")
+        print(f"FAIL M2-M1 L48 CI: [{lo:.4f},{hi:.4f}] vs [-0.2395,-0.1506]")
+    else:
+        print("ok   M2-M1 L48 CI [-0.2395, -0.1506]")
+    ck("符号翻转检验 p", aud["signflip_p"], 0.0005)
+    ck("标准化 mu", mlp["mu"], 0.8851)
+    ck("标准化 sigma", mlp["sd"], 0.7398)
+
+    print("== 组合 / 校准 / 逐月 / 混淆矩阵 ==")
+    ck("M2 复验 val CE", ens["m2"]["val_ce"], 0.282262)
+    ck("M2 复验 test CE", ens["m2"]["test_ce"], 0.257645)
+    ck("WB K=4 复验 test CE", ens["wb_k4"]["test_ce"], 0.462470)
+    pb = ens["pool_best"]
+    N_CHECK += 1
+    if not (pb["family"] == "loglin" and abs(pb["w"] - 0.95) < 1e-9):
+        FAILS.append("pool_best")
+        print(f"FAIL pool_best: {pb}")
+    else:
+        print("ok   pool_best = loglin w=0.95")
+    ck("loglin w=0.95 val CE", ens["pool_scan"]["loglin_0.95"]["val_ce"], 0.2818)
+    ck("loglin w=0.95 test CE", ens["pool_scan"]["loglin_0.95"]["test_ce"], 0.2603)
+    ck("组合 vs M2 逐样本差", ens["bootstrap"]["ens_vs_M2"]["L48"]["mean"], 0.0027)
+    lo, hi = ens["bootstrap"]["ens_vs_M2"]["L48"]["ci95"]
+    N_CHECK += 1
+    if not (abs(lo - 0.0009) < 1e-3 and abs(hi - 0.0045) < 1e-3):
+        FAILS.append("组合 L48 置信区间")
+        print(f"FAIL 组合 L48 CI: [{lo:.4f},{hi:.4f}] vs [0.0009,0.0045]")
+    else:
+        print("ok   组合 vs M2 L48 CI [0.0009, 0.0045]")
+    ck("温度缩放 T*", ens["temperature"]["best"]["T"], 1.45)
+    ck("温度缩放后 test CE", ens["temperature"]["m2_test_ce_T"], 0.257605)
+    mon = {m["month"]: m for m in ens["monthly_k1"]}
+    ck("7 月 CE（全年最低）", mon[7]["ce"], 0.2976)
+    ck("12 月 CE（全年最高）", mon[12]["ce"], 0.5222)
+    cm = ens["confusion_m2"]["cm"]
+    N_CHECK += 1
+    if sum(sum(r) for r in cm) != 1299:
+        FAILS.append("混淆矩阵总和")
+        print("FAIL 混淆矩阵总和 != 1299")
+    else:
+        print("ok   混淆矩阵总和 = 1299")
+    n_adj = cm[0][1] + cm[1][0] + cm[1][2] + cm[2][1]
+    n_far = cm[0][2] + cm[2][0]
+    N_CHECK += 1
+    if n_adj != 103 or n_far != 0:
+        FAILS.append("混淆矩阵相邻/跨级错判")
+        print(f"FAIL 相邻错判 {n_adj}（46+57=103）、跨级 {n_far}，应为 103/0")
+    else:
+        print("ok   相邻错判 46+57=103，跨级 0")
+    for k, v in enumerate(ens["confusion_m2"]["per_class_ce"]):
+        ck(f"逐类 CE 类{k}", v, [0.3876, 0.3796, 0.1323][k])
+
+    print("== 派生差值反算（正文引用）==")
+    ck("1.1018 = 1.5814-0.4796", res["0"]["test"][0] - res["1"]["test"][0], 1.1018)
+    ck("0.1307 = 1.5814-1.4507", res["0"]["test"][0] - rm_ce, 0.1307)
+    ck("0.0154 = 0.4796-0.4642", res["1"]["test"][0] - res["3"]["test"][0], 0.0154)
+    ck("0.0042 = 0.4667-0.4625", al["K4"] - al["WB_K4"], 0.0042)
+    ck("0.1953 = 0.4529-0.2576", rows["M1"]["test_ce"] - rows["M2"]["test_ce"], 0.1953)
+    ck("0.2246 = 0.5222-0.2976", mon[12]["ce"] - mon[7]["ce"], 0.2246)
+    ck("0.0138 = 0.4667-0.4529", al["K4"] - rows["M1"]["test_ce"], 0.0138)
+    izj = jepa.get("probe_I_ZX") or jepa.get("probe_i_zx") or jepa.get("I_ZX")
+    if izj is not None:
+        ck("JEPA I(Z;X)", izj, 1.2092)
+        ck_ratio("JEPA 保留比", izj, 1.2126, 99.72)
+    else:
+        print("note  JEPA I(Z;X) 已在运行日志段核验，此处跳过")
+    ck("0.1359 = 1.2092-1.0733", 1.2092 - jv["I_Z_Y"], 0.1359)
+    ck("0.0034 = 1.2126-1.2092", 1.2126 - 1.2092, 0.0034)
+
+    print()
+    print(f"共 {N_CHECK} 项核验，{'全部通过' if not FAILS else '失败 ' + str(len(FAILS)) + ' 项: ' + ', '.join(FAILS)}")
+    return 0 if not FAILS else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

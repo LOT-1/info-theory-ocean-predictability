@@ -1,5 +1,7 @@
 # 海洋波高可预测性的信息论分析
 
+[![Reproducibility CI](https://github.com/LOT-1/info-theory-ocean-predictability/actions/workflows/ci.yml/badge.svg)](https://github.com/LOT-1/info-theory-ocean-predictability/actions/workflows/ci.yml)
+
 上海大学《信息论》课程期末报告（第二题："海洋世界的未来有多难预测"）。
 
 以 NOAA NDBC 44013 浮标 2024 年逐小时有效波高（WVHT）为对象，用条件熵、交叉熵、
@@ -32,6 +34,9 @@ task2/     全部实验代码、结果 JSON、运行日志与基线快照
   upgrade_mlp.py         连续输入信息集替换（M1~M4）
   audit_mlp_controls.py  M2 时间打乱对照与输入消融
   upgrade_ensemble.py    信息源组合、温度缩放、逐月剖面、混淆矩阵
+  get_data.py            数据下载与 SHA-256 校验（--check 只校验）
+  verify_report.py       自动核对报告引用的全部数值（144 项）
+  run_all.py             一键复现：顺序跑 8 个脚本并与基线逐位比对
   data/44013h2024.txt.gz 原始数据（SHA-256 见报告 §2）
 ```
 
@@ -42,7 +47,11 @@ task2/     全部实验代码、结果 JSON、运行日志与基线快照
   按依赖顺序运行全部 8 个实验脚本（约 10 分钟），随后将 7 个结果 JSON
   与 `_baseline/` 快照逐位比对，任何不一致即报错退出。
   加 `--check` 可只做比对、不重跑。
+- **报告数值核验**：`cd task2 && python verify_report.py`
+  自动核对报告正文与全部表格引用的 144 个数值及其派生差值，全部通过时退出码 0。
+- **从零取数**：`cd task2 && python get_data.py`（从 NDBC 官方档下载并校验 SHA-256 后解压）
 - 随机种子统一为 20241231；当前快照下全部结果重跑逐位一致
+- 每次推送到 main 均由 GitHub Actions 自动执行完整复现链（数据校验 → 全量重跑 → 报告数值核验），见顶部徽章
 - 报告编译：`xelatex → bibtex → xelatex ×2`
 
 数据来自 NOAA 国家浮标数据中心（公共领域）。
