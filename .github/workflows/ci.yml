@@ -1,0 +1,35 @@
+name: Reproducibility CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install CJK fonts (figures) and pinned dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+          pip install -r task2/requirements.txt
+
+      - name: Verify data integrity (SHA-256)
+        run: python task2/get_data.py --check
+
+      - name: Full experiment rerun + baseline comparison
+        working-directory: task2
+        env:
+          MPLBACKEND: Agg
+        run: python run_all.py
+
+      - name: Verify every number cited in the report
+        working-directory: task2
+        run: python verify_report.py
