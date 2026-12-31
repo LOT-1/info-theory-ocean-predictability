@@ -1,0 +1,24 @@
+2024: hourly bins=8784 valid=8771 missing=13 (raw rows 52665)
+2023: hourly bins=8760 valid=8723 missing=37 (raw rows 52480)
+2024 train K=0: contexts=1 pairs=6141
+2024 train K=1: contexts=3 pairs=6137
+2024 train K=4: contexts=37 pairs=6125
+2023 train tertiles: q1=0.5500 q2=0.8950
+transfer 2024->2023 K=0 | CE=1.5841 acc=0.3856 n=8723
+transfer 2024->2023 K=1 | CE=0.4703 acc=0.9117 n=8694
+transfer 2024->2023 K=4 | CE=0.4544 acc=0.9082 n=8617
+2023 internal K= 0 | val CE=1.5784 | test CE=1.5825 acc=0.2359 n=1314
+2023 internal K= 1 | val CE=0.4871 | test CE=0.3939 acc=0.9285 n=1314
+2023 internal K= 2 | val CE=0.4558 | test CE=0.3852 acc=0.9285 n=1314
+2023 internal K= 3 | val CE=0.4553 | test CE=0.3868 acc=0.9285 n=1314
+2023 internal K= 4 | val CE=0.4610 | test CE=0.3901 acc=0.9285 n=1314
+2023 internal K= 6 | val CE=0.4765 | test CE=0.3985 acc=0.9231 n=1314
+2023 internal K= 8 | val CE=0.4915 | test CE=0.4315 acc=0.9110 n=1314
+2023 internal K=12 | val CE=0.5914 | test CE=0.5343 acc=0.8524 n=1314
+2023 best K on validation: 3
+2023 shuffle control (K=3) test CE=1.6300
+2023 train: H0=1.5848 H1=0.4794 I=1.1054 (n=6096)
+paired gap K=1 | transfer-self mean=0.0036 | MBB 95% CI [0.0004, 0.0073]
+paired gap K=4 | transfer-self mean=0.0106 | MBB 95% CI [0.0056, 0.0157]
+========================================================================
+Wrote cross_year_results.json

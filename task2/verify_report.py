@@ -276,6 +276,37 @@ def main():
     else:
         print("ok   风速 MBB CI [0.0148, 0.0511]")
 
+    print("== 跨年复现（2023）==")
+    cy = json.load(open(HERE / "cross_year_results.json"))
+    ck("2023 小时桶数", cy["y2023"]["n_bins"], 8760)
+    ck("2023 有效小时", cy["y2023"]["valid"], 8723)
+    ck("2023 缺失小时", cy["y2023"]["missing"], 37)
+    ck("2023 三分位 q1", cy["y2023"]["q1"], 0.55)
+    ck("2023 三分位 q2", cy["y2023"]["q2"], 0.895)
+    for k, vals in [(0, 1.5841), (1, 0.4703), (4, 0.4544)]:
+        ck(f"迁移 K={k} CE", cy["transfer_2024_to_2023"][str(k)]["ce"], vals)
+    ck("迁移 K=1 Acc", cy["transfer_2024_to_2023"]["1"]["acc"], 0.9117)
+    for k, vals in [(0, 1.5825), (1, 0.3939), (2, 0.3852), (3, 0.3868), (4, 0.3901), (12, 0.5343)]:
+        ck(f"2023 内部 K={k} 测试 CE", cy["internal_2023"][str(k)]["test_ce"], vals)
+    ck("2023 内部 K=1 Acc", cy["internal_2023"]["1"]["test_acc"], 0.9285)
+    ck("2023 最佳 K", cy["best_K_2023"], 3)
+    ck("2023 打乱对照 CE", cy["shuffle_2023"]["ce"], 1.6300)
+    ck("2023 H0", cy["mi_2023"]["H0"], 1.5848)
+    ck("2023 H1", cy["mi_2023"]["H1"], 0.4794)
+    ck("2023 一阶互信息", cy["mi_2023"]["I"], 1.1054)
+    pg1, pg4 = cy["paired_gap"]["1"], cy["paired_gap"]["4"]
+    ck("同位差 K=1 均值", pg1["mean"], 0.0036)
+    ck("同位差 K=4 均值", pg4["mean"], 0.0106)
+    lo1, hi1 = pg1["ci"]
+    lo4, hi4 = pg4["ci"]
+    N_CHECK += 1
+    if not (abs(lo1 - 0.0004) < 1e-3 and abs(hi1 - 0.0073) < 1e-3
+            and abs(lo4 - 0.0056) < 1e-3 and abs(hi4 - 0.0157) < 1e-3):
+        FAILS.append("跨年 MBB 置信区间")
+        print(f"FAIL 跨年 MBB CI: K=1 [{lo1:.4f},{hi1:.4f}] K=4 [{lo4:.4f},{hi4:.4f}]")
+    else:
+        print("ok   跨年 MBB CI K=1 [0.0004,0.0073]、K=4 [0.0056,0.0157]")
+
     print("== 派生差值反算（正文引用）==")
     ck("1.1018 = 1.5814-0.4796", res["0"]["test"][0] - res["1"]["test"][0], 1.1018)
     ck("0.1307 = 1.5814-1.4507", res["0"]["test"][0] - rm_ce, 0.1307)
@@ -297,6 +328,7 @@ def main():
     ent4mm = ent[4][2]
     ck("0.0688 = 0.4454-0.3766", scan[24][1] - ent4mm, 0.0688)
     ck_ratio("风速信息保留比（CMI/IW）", wtr["cmi"], wtr["I_w"], 9.3)
+    ck("0.0845 = 1.1899-1.1054", 1.1899 - cy["mi_2023"]["I"], 0.0845)
 
     print()
     print(f"共 {N_CHECK} 项核验，{'全部通过' if not FAILS else '失败 ' + str(len(FAILS)) + ' 项: ' + ', '.join(FAILS)}")
