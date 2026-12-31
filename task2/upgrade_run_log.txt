@@ -1,0 +1,50 @@
+BACKOFF wb        | best val K= 4 CE=0.4188 | test CE=0.4625 acc=0.9107
+BACKOFF abs_D0.3  | best val K= 4 CE=0.4204 | test CE=0.4635 acc=0.9107
+BACKOFF abs_D0.5  | best val K= 4 CE=0.4215 | test CE=0.4642 acc=0.9107
+BACKOFF abs_D0.7  | best val K= 4 CE=0.4229 | test CE=0.4652 acc=0.9107
+ROLLING W= 168 beta=  0 | val CE=0.4532 | test CE=0.4982 acc=0.9092
+ROLLING W= 168 beta= 50 | val CE=0.4396 | test CE=0.4809 acc=0.9100
+ROLLING W= 168 beta=200 | val CE=0.4413 | test CE=0.4782 acc=0.9100
+ROLLING W= 168 beta=500 | val CE=0.4432 | test CE=0.4785 acc=0.9100
+ROLLING W= 336 beta=  0 | val CE=0.4557 | test CE=0.4847 acc=0.9100
+ROLLING W= 336 beta= 50 | val CE=0.4460 | test CE=0.4779 acc=0.9100
+ROLLING W= 336 beta=200 | val CE=0.4442 | test CE=0.4766 acc=0.9100
+ROLLING W= 336 beta=500 | val CE=0.4445 | test CE=0.4774 acc=0.9100
+ROLLING W= 720 beta=  0 | val CE=0.4443 | test CE=0.4744 acc=0.9100
+ROLLING W= 720 beta= 50 | val CE=0.4418 | test CE=0.4737 acc=0.9100
+ROLLING W= 720 beta=200 | val CE=0.4418 | test CE=0.4745 acc=0.9100
+ROLLING W= 720 beta=500 | val CE=0.4429 | test CE=0.4760 acc=0.9100
+ROLLING W=1440 beta=  0 | val CE=0.4517 | test CE=0.4679 acc=0.9100
+ROLLING W=1440 beta= 50 | val CE=0.4506 | test CE=0.4684 acc=0.9100
+ROLLING W=1440 beta=200 | val CE=0.4489 | test CE=0.4701 acc=0.9100
+ROLLING W=1440 beta=500 | val CE=0.4476 | test CE=0.4725 acc=0.9100
+ROLLING W=2160 beta=  0 | val CE=0.4554 | test CE=0.4695 acc=0.9100
+ROLLING W=2160 beta= 50 | val CE=0.4540 | test CE=0.4701 acc=0.9100
+ROLLING W=2160 beta=200 | val CE=0.4516 | test CE=0.4715 acc=0.9100
+ROLLING W=2160 beta=500 | val CE=0.4494 | test CE=0.4735 acc=0.9100
+ROLLING W=4320 beta=  0 | val CE=0.4521 | test CE=0.4840 acc=0.9100
+ROLLING W=4320 beta= 50 | val CE=0.4517 | test CE=0.4838 acc=0.9100
+ROLLING W=4320 beta=200 | val CE=0.4509 | test CE=0.4833 acc=0.9100
+ROLLING W=4320 beta=500 | val CE=0.4499 | test CE=0.4825 acc=0.9100
+ROLLING BEST by val: W=168 beta=50 | test CE=0.4809
+MONTH-COND beta=  0 | val CE=1.1848 | test CE=1.5850
+MONTH-COND beta= 10 | val CE=0.4810 | test CE=0.5239
+MONTH-COND beta= 30 | val CE=0.4578 | test CE=0.4899
+MONTH-COND beta=100 | val CE=0.4502 | test CE=0.4818
+MONTH-COND beta=300 | val CE=0.4475 | test CE=0.4802
+MBB WB_vs_K1     | mean=-0.0206 | 95% CI [-0.0443, -0.0023] | sig=True
+MBB WB_vs_K4     | mean=-0.0042 | 95% CI [-0.0060, -0.0026] | sig=True
+MBB ABS_vs_K4    | mean=-0.0025 | 95% CI [-0.0051, +0.0004] | sig=False
+MBB ROLL_vs_K1   | mean=+0.0008 | 95% CI [-0.0083, +0.0096] | sig=False
+MBB ROLL_vs_K4   | mean=+0.0172 | 95% CI [-0.0024, +0.0402] | sig=False
+ALIGNED n=1299 | K0=1.5813 | K1=0.4831 | K3=0.4654 | K4=0.4667 | WB_K4=0.4625 | ABS_K4=0.4642 | ROLL=0.4839 | MONTH=0.4837
+BIN b= 3 | train MI=1.1900 (MM 1.1896) | test MI=1.0028 (MM 1.0023)
+BIN b= 6 | train MI=1.8099 (MM 1.8086) | test MI=1.6591 (MM 1.6571)
+BIN b=12 | train MI=2.3224 (MM 2.3177) | test MI=2.1715 (MM 2.1635)
+BIN b=24 | train MI=2.6420 (MM 2.6260) | test MI=2.4950 (MM 2.4653)
+BIN b=48 | train MI=2.8574 (MM 2.8059) | test MI=2.7698 (MM 2.6761)
+KSG k= 3 | train MI=5.0850 | test MI=3.7428 bits
+KSG k= 5 | train MI=4.3079 | test MI=3.4375 bits
+KSG k=10 | train MI=3.9179 | test MI=3.1716 bits
+KSG k=20 | train MI=3.6371 | test MI=3.0492 bits
+Saved upgrade_results.json and figs/fig4_upgrade.png

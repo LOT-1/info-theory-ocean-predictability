@@ -1,0 +1,14 @@
+M2_full      | ep=113 | val CE=0.2823 | test CE=0.2576 acc=0.9207
+M2_shuffle   | ep=141 | val CE=0.2819 | test CE=0.2555 acc=0.9199
+M2_last1     | ep= 90 | val CE=0.2950 | test CE=0.2895 acc=0.9084
+M2_nolast    | ep= 92 | val CE=0.4274 | test CE=0.4507 acc=0.8553
+M1_ref       | ep=  0 | val CE=0.0000 | test CE=0.4529 acc=0.0000
+--- MBB 全块长：M2_full vs M1 ---
+L=12 mean=-0.1953 CI [-0.2353,-0.1576] sig=True
+L=24 mean=-0.1953 CI [-0.2378,-0.1537] sig=True
+L=48 mean=-0.1953 CI [-0.2395,-0.1506] sig=True
+L=72 mean=-0.1953 CI [-0.2402,-0.1527] sig=True
+L=96 mean=-0.1953 CI [-0.2355,-0.1546] sig=True
+--- 块符号翻转检验（B=2000, L=48）---
+sign-flip block test: mean=-0.1953 | p=0.0005
+Saved audit_mlp_controls.json

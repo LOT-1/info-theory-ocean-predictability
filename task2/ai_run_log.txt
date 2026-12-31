@@ -1,0 +1,9 @@
+========================================================================
+K=4 Markov reference | val CE=0.4225 acc=0.9143 | test CE=0.4667 acc=0.9084
+MLP d=2 | ep= 63 | val CE=0.4246 acc=0.9166 | test CE=0.4632 acc=0.9092
+        H(Z)=1.5849 | I(Z;C)=1.5849 | I(Z;X_t)=1.1894 | I(C;X_t)=1.2126 bits
+MLP d=4 | ep= 61 | val CE=0.4185 acc=0.9166 | test CE=0.4591 acc=0.9092
+        H(Z)=1.9005 | I(Z;C)=1.9005 | I(Z;X_t)=1.2003 | I(C;X_t)=1.2126 bits
+MLP d=8 | ep= 91 | val CE=0.4158 acc=0.9166 | test CE=0.4529 acc=0.9107
+        H(Z)=2.4279 | I(Z;C)=2.4279 | I(Z;X_t)=1.2062 | I(C;X_t)=1.2126 bits
+DPI check: I(Z;X_t) <= I(C;X_t) and I(Z;X_t) <= I(Z;C) for all d: True

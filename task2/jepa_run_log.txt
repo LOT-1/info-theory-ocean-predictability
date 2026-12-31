@@ -1,0 +1,5 @@
+========================================================================
+JEPA (LeCun 2022 / I-JEPA minimal) | epochs=22 | dim=8
+  linear probe | val CE=0.4289 acc=0.9151 | test CE=0.4785 acc=0.9084
+  collapse check: per-dim std = [0.869 0.43  0.338 0.839 0.497 0.05  0.44  0.294]
+  H(Z)=2.6709 | I(Z;C)=2.6709 | I(Z;X_t)=1.2092 | I(C;X_t)=1.2126 bits

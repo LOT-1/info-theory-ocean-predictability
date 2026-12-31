@@ -1,0 +1,19 @@
+# WorkBuddy 内部数据
+.workbuddy/
+
+# LaTeX 编译中间产物
+report/*.aux
+report/*.log
+report/*.out
+report/*.bbl
+report/*.blg
+report/*.toc
+report/_final_build.log
+
+# Python
+__pycache__/
+*.pyc
+
+# 实验调试日志（保留正式 run log）
+task2/_*.log
+task2/_*.txt

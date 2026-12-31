@@ -1,0 +1,20 @@
+M2 check | val CE=0.282262 test CE=0.257645 (expect 0.282262/0.257645)
+WB K=4 check | val CE=0.418771 test CE=0.462470 (expect 0.418771/0.462470)
+pool best | loglin w=0.95 | val CE=0.281845 test CE=0.260300 acc=0.9184
+MBB ens_vs_WB | mean=-0.2022 | 95% CI [-0.2490, -0.1540] | sig=True
+MBB ens_vs_M2 | mean=+0.0027 | 95% CI [+0.0009, +0.0045] | sig=True
+temperature | T*=1.45 | val CE=0.282240 | M2 test CE 0.257645 -> 0.257605
+month  1 | n= 743 | K=1 CE=0.3617
+month  2 | n= 696 | K=1 CE=0.4146
+month  3 | n= 744 | K=1 CE=0.3417
+month  4 | n= 714 | K=1 CE=0.4588
+month  5 | n= 740 | K=1 CE=0.4353
+month  6 | n= 720 | K=1 CE=0.4310
+month  7 | n= 744 | K=1 CE=0.2976
+month  8 | n= 744 | K=1 CE=0.4101
+month  9 | n= 718 | K=1 CE=0.3659
+month 10 | n= 744 | K=1 CE=0.4390
+month 11 | n= 714 | K=1 CE=0.5112
+month 12 | n= 740 | K=1 CE=0.5222
+K=1 test-seg CE check: 0.479568 (expect 0.479568)
+Saved ensemble_results.json and figs/fig5_ensemble.png

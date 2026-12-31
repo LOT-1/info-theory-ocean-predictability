@@ -1,0 +1,49 @@
+========================================================================
+DATA PROVENANCE
+  URL            : https://www.ndbc.noaa.gov/data/historical/stdmet/44013h2024.txt.gz
+  gzip sha256    : 0a1fe23e42e9ae50d40ad6cc0f79c6646f4ebedfde34111e3251b74bb73c998a
+  raw rows       : 52665 | 10-min sampling | 2024-01-01 00:00:00 -> 2024-12-31 23:50:00
+  valid WVHT rows: 17424 | minutes: {10: 8702, 40: 8722}
+  hourly bins    : 8784 | valid: 8771 | missing: 13
+  time split     : train 2024-01-01 -> 2024-09-13 | val 2024-09-13 -> 2024-11-07 | test 2024-11-07 -> 2024-12-31
+  train tertiles : q1=0.4900 m, q2=0.8700 m
+  train  n=6141 | class share=[0.3309 0.3338 0.3353] | H=1.5849 bits
+  val    n=1315 | class share=[0.1856 0.3346 0.4798] | H=1.4877 bits
+  test   n=1315 | class share=[0.13   0.3726 0.4973] | H=1.4146 bits
+  K= 0 | contexts=    1 | train CE=1.5849 | val CE=1.5822 acc=0.4798 | test CE=1.5814 acc=0.4973
+  K= 1 | contexts=    3 | train CE=0.3951 | val CE=0.4457 acc=0.9170 | test CE=0.4796 acc=0.9100
+  K= 2 | contexts=    8 | train CE=0.3854 | val CE=0.4253 acc=0.9169 | test CE=0.4739 acc=0.9097
+  K= 3 | contexts=   18 | train CE=0.3789 | val CE=0.4269 acc=0.9167 | test CE=0.4642 acc=0.9094
+  K= 4 | contexts=   37 | train CE=0.3762 | val CE=0.4225 acc=0.9143 | test CE=0.4667 acc=0.9084
+  K= 6 | contexts=  129 | train CE=0.3730 | val CE=0.4336 acc=0.9094 | test CE=0.4777 acc=0.9055
+  K= 8 | contexts=  277 | train CE=0.3751 | val CE=0.4629 acc=0.8945 | test CE=0.5085 acc=0.8979
+  K=12 | contexts=  713 | train CE=0.3886 | val CE=0.5443 acc=0.8443 | test CE=0.6100 acc=0.8437
+  best K selected on validation: 4
+  SHUFFLE control (K=4) | test CE=1.5874 acc=0.0831
+  ROLLING marginal (W=720) | test CE=1.4507 acc=0.4243
+  H(X_t|hist K=1)=0.3950 | Miller-Madow=0.3956 | N=6137 m=3 S=8 | I=1.1899
+  H(X_t|hist K=2)=0.3847 | Miller-Madow=0.3859 | N=6133 m=8 S=18 | I=1.2002
+  H(X_t|hist K=3)=0.3772 | Miller-Madow=0.3795 | N=6129 m=18 S=37 | I=1.2077
+  H(X_t|hist K=4)=0.3723 | Miller-Madow=0.3766 | N=6125 m=37 S=73 | I=1.2126
+  H(X_t|hist K=6)=0.3573 | Miller-Madow=0.3655 | N=6117 m=129 S=198 | I=1.2276
+  H(X_t|hist K=8)=0.3396 | Miller-Madow=0.3508 | N=6109 m=277 S=372 | I=1.2454
+  Q1 n=2184 | shares=[0.1026 0.2811 0.6163] | H=1.2820 | H(X_t|X_{t-1})=0.3627
+  Q2 n=2177 | shares=[0.3303 0.3987 0.271 ] | H=1.5673 | H(X_t|X_{t-1})=0.4392
+  Q3 n=2207 | shares=[0.5396 0.3054 0.155 ] | H=1.4197 | H(X_t|X_{t-1})=0.3515
+  Q4 n=2203 | shares=[0.1421 0.374  0.4839] | H=1.4374 | H(X_t|X_{t-1})=0.4759
+  TV distance of quarterly shares vs train: {1: np.float64(0.281), 2: np.float64(0.0649), 3: np.float64(0.2088), 4: np.float64(0.1888)}
+  AEP n= 12 | blocks= 421 | mean=0.4820 | std=0.4437 bits/hour
+  AEP n= 24 | blocks= 201 | mean=0.4920 | std=0.3593 bits/hour
+  AEP n= 48 | blocks=  92 | mean=0.5039 | std=0.2843 bits/hour
+  AEP n= 72 | blocks=  57 | mean=0.5124 | std=0.2412 bits/hour
+  AEP n=168 | blocks=  16 | mean=0.5217 | std=0.1573 bits/hour
+  AEP n=336 | blocks=   4 | mean=0.4864 | std=0.0678 bits/hour
+  horizon h= 1 | test CE=0.4796 acc=0.9100
+  horizon h= 2 | test CE=0.6922 acc=0.8482
+  horizon h= 3 | test CE=0.8224 acc=0.8009
+  horizon h= 6 | test CE=1.0525 acc=0.7094
+  horizon h=12 | test CE=1.2933 acc=0.6034
+  horizon h=24 | test CE=1.5301 acc=0.4775
+  horizon h=48 | test CE=1.6380 acc=0.3760
+========================================================================
+Wrote results.json and 3 figures to C:\Users\27939\WorkBuddy\2026-12-24-15-57-04\task2\figs

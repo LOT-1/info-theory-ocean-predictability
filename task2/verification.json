@@ -1,0 +1,118 @@
+{
+  "purpose": "集中记录报告 main.tex 中由派生计算或离线核验得到、未直接写入其他结果 JSON 的数值，便于逐项复算",
+  "seed": 20241231,
+  "test_sample_counts_by_K": {
+    "0": 1315,
+    "1": 1311,
+    "2": 1307,
+    "3": 1303,
+    "4": 1299,
+    "6": 1291,
+    "8": 1283,
+    "12": 1267
+  },
+  "derived_differences": {
+    "1.1018": "1.581362 - 0.479568 (K=0 与 K=1 测试 CE 之差)",
+    "0.0154": "0.479568 - 0.464208 (K=1 与 K=3 测试 CE 之差)",
+    "0.1307": "1.581362 - 1.450670 (静态与滚动边缘分布测试 CE 之差)",
+    "0.0112": "0.350779 - 0.339561 (K=8 Miller-Madow 校正量)",
+    "0.0006": "0.395579 - 0.394991 (K=1 Miller-Madow 校正量)",
+    "0.0042": "0.466700 - 0.462470 (K=4 与 Witten-Bell K=4 对齐测试 CE 之差)",
+    "0.0138": "0.452917 - 0.466700 (监督 MLP d=8 与 K=4 计数表逐样本 CE 差)",
+    "0.0036": "监督 MLP d=8 与 K=4 计数表逐样本 CE 差的标准误（朴素 t 检验，t=-3.87，n=1299）",
+    "0.1953": "0.452917 - 0.257645 (M1 与 M2 对齐测试 CE 之差)",
+    "0.1359": "1.2092 - 1.0733 (JEPA 有/无防坍塌正则的 I(Z;X_t) 之差)",
+    "0.0034": "1.2126 - 1.2092 (I(C;X_t) 与 JEPA 的 I(Z;X_t) 之差)",
+    "99.72%": "1.2092 / 1.2126 (JEPA 保留的完整历史互信息比例)",
+    "0.2246": "0.5222 - 0.2976 (逐月 K=1 CE 极差：12月最高，7月最低)",
+    "0.0027": "对数线性组合 w=0.95 相对纯 M2 的测试逐样本 CE 差（MBB 95% CI [0.0009,0.0045]，显著更差）"
+  },
+  "offline_verified_values": {
+    "block_entropy_per_symbol": {
+      "K=1": 1.5849,
+      "K=2": 0.9897,
+      "K=3": 0.7879,
+      "K=4": 0.685,
+      "K=5": 0.6224,
+      "K=6": 0.5793,
+      "note": "训练集 H(X_1:K)/K，plug-in 估计，未出现平台"
+    },
+    "quarterly_total_variation_distance_to_train": {
+      "Q1": 0.281,
+      "Q2": 0.0649,
+      "Q3": 0.2088,
+      "Q4": 0.1888,
+      "range": [
+        0.0649,
+        0.281
+      ]
+    },
+    "rolling_causality_control": {
+      "past_W168_beta50_CE": 0.480919,
+      "past_n": 1311,
+      "future_leak_CE": 0.507602,
+      "future_leak_n": 1143,
+      "note": "未来窗 [t+1,t+W]，人为泄漏导致 CE 上升"
+    },
+    "jepa_no_regularization_ablation": {
+      "test_ce": 0.4949,
+      "test_acc": 0.9092,
+      "H_Z": 1.9028,
+      "I_Z_Y": 1.0733,
+      "dim_std_range": [
+        0.062,
+        0.4
+      ],
+      "note": "修正梯度与早停口径后的离线复跑"
+    },
+    "jepa_with_regularization_dim_std_range": [
+      0.0498,
+      0.8692
+    ],
+    "gradient_checks": {
+      "supervised_mlp_max_rel_err": 1.7e-09,
+      "jepa_8_parameter_groups_max_rel_err": 1.2e-08
+    },
+    "backoff_probability_normalization_violations": 0,
+    "witten_bell_K4_independent_recompute_delta": 0.0,
+    "ksg_gaussian_check": {
+      "rho": 0.8,
+      "true_bits": 0.737,
+      "estimated_bits": 0.7305
+    },
+    "ensemble": {
+      "m2_val_ce": 0.282262,
+      "m2_test_ce": 0.257645,
+      "wb_k4_val_ce": 0.418771,
+      "wb_k4_test_ce": 0.46247,
+      "pool_best_val_selected": "loglin w=0.95, val 0.2818, test 0.2603 (未泛化)",
+      "linear_best": "w=1 (退化为纯 M2)",
+      "temperature": "T*=1.45, test CE 0.257645 -> 0.257605",
+      "monthly_k1_ce": "7月最低 0.2976，12月最高 0.5222，极差 0.2246",
+      "november_split": "验证段 11月1-6日 0.8582 (n=143)，测试段 11月7-30日 0.4243 (n=571)",
+      "confusion_m2": [
+        [
+          145,
+          22,
+          0
+        ],
+        [
+          24,
+          431,
+          31
+        ],
+        [
+          0,
+          26,
+          620
+        ]
+      ],
+      "per_class_ce_m2": [
+        0.3876,
+        0.3796,
+        0.1323
+      ],
+      "internal_checks": "M2/WB/K=1 测试 CE 均精确复现已发布值后才输出"
+    }
+  }
+}
