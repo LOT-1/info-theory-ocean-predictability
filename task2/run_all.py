@@ -23,6 +23,7 @@ JSON_NAMES = [
     "universal_results.json",
     "wind_results.json",
     "cross_year_results.json",
+    "robustness_results.json",
 ]
 SCRIPTS = [
     "experiment.py",          # 主对照：K=0~12、打乱、滚动边缘、季度、AEP、时域
@@ -36,6 +37,7 @@ SCRIPTS = [
     "universal_entropy.py",   # CTW 与 LZ78 普适熵率估计
     "wind_experiment.py",     # 风速条件互信息与模型对照
     "cross_year_experiment.py",  # 2023 年跨年复现与迁移评估
+    "robustness_experiment.py",  # 风速跨年分解、连续风速消融、2023 CTW
 ]
 
 

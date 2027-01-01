@@ -1,0 +1,21 @@
+========================================================================
+Part 1: wind CMI decomposition on 2023
+2023 wave tertiles 0.5500/0.8950 m | wind tertiles 3.1833/5.0500 m/s
+2023 train: H0=1.5227 I(X;X1)=1.0592 I(X;X1W)=1.0797 I(X;W)=0.1880 CMI=0.0205 inter=-0.1676
+2023 test n=1314 | x1 CE=0.4008 acc=0.9285 | x1w CE=0.3778 acc=0.9285
+2023 MBB x1w-x1: mean=-0.0230 CI [-0.0369, -0.0101]
+========================================================================
+Part 2: continuous wind-speed ablation M2 vs M5 (2024)
+aligned samples: train 6125 | val 1307 | test 1299 (M2 口径 test 为 1315，差集见 JSON)
+M2_aligned din=4 ep=113 | test CE=0.2576 acc=0.9207
+M5         din=5 ep= 90 | test CE=0.2511 acc=0.9199
+M5_shuffle din=5 ep=107 | test CE=0.2502 acc=0.9230
+MBB M5-M2: mean=-0.0065 CI [-0.0158, +0.0021]
+========================================================================
+Part 3: CTW entropy rate on 2023
+2023 valid symbols: train 6097 | full-year 8723
+KT self-check ok (11242.7549 bits)
+2023 CTW D=16: train 0.5314 | full-year 0.5106 bits/符号
+2023 CTW D=24: train 0.5288 | full-year 0.5073 bits/符号
+========================================================================
+Wrote robustness_results.json

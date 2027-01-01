@@ -307,6 +307,55 @@ def main():
     else:
         print("ok   跨年 MBB CI K=1 [0.0004,0.0073]、K=4 [0.0056,0.0157]")
 
+    print("== 稳健性：风速跨年 / 连续风速消融 / 2023 CTW ==")
+    rb = json.load(open(HERE / "robustness_results.json"))
+    w23 = rb["y2023_wind"]
+    ck("2023 风速三分位 q1", w23["wind_q"][0], 3.1833)
+    ck("2023 风速三分位 q2", w23["wind_q"][1], 5.0500)
+    ck("2023 风速 H0", w23["H0"], 1.5227)
+    ck("2023 I(X;X1)", w23["I_x1"], 1.0592)
+    ck("2023 I(X;W)", w23["I_w"], 0.1880)
+    ck("2023 CMI", w23["cmi"], 0.0205)
+    ck("2023 交互信息", w23["interaction"], -0.1676)
+    ck("2023 风速 test n", w23["test_n"], 1314)
+    ck("2023 x1 test CE", w23["x1"]["ce"], 0.4008)
+    ck("2023 x1w test CE", w23["x1w"]["ce"], 0.3778)
+    ck("2023 风速 MBB mean", w23["mbb"]["mean"], -0.0230)
+    lo23, hi23 = w23["mbb"]["ci95"]
+    N_CHECK += 1
+    if not (abs(lo23 + 0.0369) < 1e-3 and abs(hi23 + 0.0101) < 1e-3):
+        FAILS.append("2023 风速 MBB CI")
+        print(f"FAIL 2023 风速 MBB CI: [{lo23:.4f},{hi23:.4f}]")
+    else:
+        print("ok   2023 风速 MBB CI [-0.0369, -0.0101]")
+    ck_ratio("2023 风速冗余比（CMI/IW）", w23["cmi"], w23["I_w"], 10.9)
+    ml = rb["mlp"]
+    ck("消融 n_train", ml["n_train"], 6125)
+    ck("消融 n_val", ml["n_val"], 1307)
+    ck("消融 n_test", ml["n_test"], 1299)
+    ck("M2_aligned test CE", ml["rows"]["M2_aligned"]["test_ce"], 0.2576)
+    ck("M5 test CE", ml["rows"]["M5"]["test_ce"], 0.2511)
+    ck("M5_shuffle test CE", ml["rows"]["M5_shuffle"]["test_ce"], 0.2502)
+    ck("MBB M5-M2 mean", ml["mbb_m5_vs_m2"]["mean"], -0.0065)
+    lo5, hi5 = ml["mbb_m5_vs_m2"]["ci95"]
+    N_CHECK += 1
+    if not (abs(lo5 + 0.0158) < 1e-3 and abs(hi5 - 0.0021) < 1e-3):
+        FAILS.append("M5 MBB CI")
+        print(f"FAIL M5 MBB CI: [{lo5:.4f},{hi5:.4f}]")
+    else:
+        print("ok   M5-M2 MBB CI [-0.0158, +0.0021]")
+    c23 = rb["ctw_2023"]
+    ck("2023 CTW D=16 训练段", c23["per_symbol"]["16"]["train_per_symbol"], 0.5314)
+    ck("2023 CTW D=24 训练段", c23["per_symbol"]["24"]["train_per_symbol"], 0.5288)
+    ck("2023 CTW D=24 全年", c23["per_symbol"]["24"]["full_per_symbol"], 0.5073)
+    N_CHECK += 1
+    kc23 = c23["kt_check"]
+    if abs(kc23["kt_bits"] - kc23["ctw0_bits"]) > 1e-6:
+        FAILS.append("2023 KT 一致性自检")
+        print("FAIL 2023 KT 自检")
+    else:
+        print("ok   2023 KT 一致性自检")
+
     print("== 派生差值反算（正文引用）==")
     ck("1.1018 = 1.5814-0.4796", res["0"]["test"][0] - res["1"]["test"][0], 1.1018)
     ck("0.1307 = 1.5814-1.4507", res["0"]["test"][0] - rm_ce, 0.1307)
@@ -329,6 +378,10 @@ def main():
     ck("0.0688 = 0.4454-0.3766", scan[24][1] - ent4mm, 0.0688)
     ck_ratio("风速信息保留比（CMI/IW）", wtr["cmi"], wtr["I_w"], 9.3)
     ck("0.0845 = 1.1899-1.1054", 1.1899 - cy["mi_2023"]["I"], 0.0845)
+    ck("0.0230 = 0.4008-0.3778", w23["x1"]["ce"] - w23["x1w"]["ce"], 0.0230)
+    ck("0.0065 = 0.2576-0.2511", ml["rows"]["M2_aligned"]["test_ce"] - ml["rows"]["M5"]["test_ce"], 0.0065)
+    ck("0.0834 = 0.5288-0.4454", 0.5288 - 0.4454, 0.0834)
+    ck("0.0653 = 0.5288-0.4635", 0.5288 - (w23["H0"] - w23["I_x1"]), 0.0653)
 
     print()
     print(f"共 {N_CHECK} 项核验，{'全部通过' if not FAILS else '失败 ' + str(len(FAILS)) + ' 项: ' + ', '.join(FAILS)}")
