@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""一键复现全部实验：按依赖顺序运行 11 个脚本，并与基线快照做容差比对。
+"""一键复现全部实验：按依赖顺序运行 13 个脚本，并与基线快照做容差比对。
 
 用法：
     python run_all.py            # 全量重跑 + 比对
@@ -24,6 +24,7 @@ JSON_NAMES = [
     "wind_results.json",
     "cross_year_results.json",
     "robustness_results.json",
+    "cross_station_results.json",
 ]
 SCRIPTS = [
     "experiment.py",          # 主对照：K=0~12、打乱、滚动边缘、季度、AEP、时域
@@ -38,6 +39,7 @@ SCRIPTS = [
     "wind_experiment.py",     # 风速条件互信息与模型对照
     "cross_year_experiment.py",  # 2023 年跨年复现与迁移评估
     "robustness_experiment.py",  # 风速跨年分解、连续风速消融、2023 CTW
+    "cross_station_experiment.py",  # 46006 跨站泛化：结构复现与零适配迁移
 ]
 
 

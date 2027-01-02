@@ -383,6 +383,48 @@ def main():
     ck("0.0834 = 0.5288-0.4454", 0.5288 - 0.4454, 0.0834)
     ck("0.0653 = 0.5288-0.4635", 0.5288 - (w23["H0"] - w23["I_x1"]), 0.0653)
 
+    # ---------- 跨站泛化（46006，§7.7） ----------
+    print("== 跨站泛化（46006）==")
+    cs = json.load(open(HERE / "cross_station_results.json", encoding="utf-8"))
+    st46 = cs["station_46006"]
+    ck("46006 小时箱", st46["n_bins"], 8784)
+    ck("46006 有效箱", st46["valid"], 8776)
+    ck("46006 缺失箱", st46["missing"], 8)
+    ck("46006 训练三分位 q1", st46["q1"], 1.5900)
+    ck("46006 训练三分位 q2", st46["q2"], 2.7200)
+    ci46 = cs["internal_46006"]
+    ck("46006 K=0 test CE", ci46["0"]["test_ce"], 1.5792)
+    ck("46006 K=1 test CE", ci46["1"]["test_ce"], 0.3214)
+    ck("46006 K=3 test CE", ci46["3"]["test_ce"], 0.2404)
+    ck("46006 K=4 test CE", ci46["4"]["test_ce"], 0.2356)
+    ck("46006 K=4 val CE", ci46["4"]["val_ce"], 0.4245)
+    ck("46006 K=6 test CE", ci46["6"]["test_ce"], 0.2539)
+    ck("46006 K=8 test CE", ci46["8"]["test_ce"], 0.2775)
+    ck("46006 K=12 test CE", ci46["12"]["test_ce"], 0.3208)
+    ck("46006 一阶互信息", cs["mi_46006"]["I"], 1.2685)
+    ck("46006 打乱对照", cs["shuffle_46006"]["ce"], 1.4330)
+    ck("46006 最优 K", float(cs["best_K_46006"]), 4)
+    ck("46006 在 44013 阈值下边缘熵", cs["edge_entropy_46006_under_44013_thresholds"], 0.0590)
+    N_CHECK += 1
+    _share2 = cs["class_share_46006_under_44013_thresholds"][2] * 100
+    if abs(_share2 - 99.32) > 0.01:
+        FAILS.append("46006 类 2 基率（44013 阈值）")
+        print(f"FAIL 46006 类 2 基率: {_share2}")
+    else:
+        print("ok   46006 类 2 基率（44013 阈值）: 99.32%")
+    tr46 = cs["zero_adapt_transfer"]
+    ck("46006 零适配 K=1 CE", tr46["1"]["ce"], 0.0763)
+    ck("46006 零适配 K=4 CE", tr46["4"]["ce"], 0.0566)
+    ck("46006 零适配 K=4 acc", tr46["4"]["acc"], 0.9977)
+    pg = cs["paired_gap_44013_thresholds"]
+    ck("跨站配对差 K=1 mean", pg["1"]["mean"], 0.0643)
+    ck("跨站配对差 K=4 mean", pg["4"]["mean"], 0.0447)
+    ck("跨站配对差 K=1 transfer CE", pg["1"]["transfer_ce"], 0.0667)
+    ck("跨站配对差 K=4 transfer CE", pg["4"]["transfer_ce"], 0.0466)
+    ck("跨站配对差 K=1 local CE", pg["1"]["local_ce"], 0.0024)
+    ck("跨站配对差 K=4 local CE", pg["4"]["local_ce"], 0.0019)
+    ck("跨站配对差 K=0 mean", pg["0"]["mean"], 1.5621)
+
     print()
     print(f"共 {N_CHECK} 项核验，{'全部通过' if not FAILS else '失败 ' + str(len(FAILS)) + ' 项: ' + ', '.join(FAILS)}")
     return 0 if not FAILS else 1

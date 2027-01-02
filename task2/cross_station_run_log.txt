@@ -1,0 +1,26 @@
+46006: raw rows=52704 valid=17531 | hourly bins=8784 valid=8776 missing=8
+44013 train K=0: contexts=1 pairs=6141
+44013 train K=1: contexts=3 pairs=6137
+44013 train K=4: contexts=37 pairs=6125
+46006 train tertiles: q1=1.5900 q2=2.7200 (n_train_bins=6148)
+46006 internal K= 0 | val CE=1.5841 | test CE=1.5792 acc=0.8307 n=1317
+46006 internal K= 1 | val CE=0.4904 | test CE=0.3214 acc=0.9445 n=1315
+46006 internal K= 2 | val CE=0.4456 | test CE=0.2600 acc=0.9444 n=1313
+46006 internal K= 3 | val CE=0.4283 | test CE=0.2404 acc=0.9451 n=1311
+46006 internal K= 4 | val CE=0.4245 | test CE=0.2356 acc=0.9435 n=1309
+46006 internal K= 6 | val CE=0.4522 | test CE=0.2539 acc=0.9433 n=1305
+46006 internal K= 8 | val CE=0.4842 | test CE=0.2775 acc=0.9277 n=1301
+46006 internal K=12 | val CE=0.5765 | test CE=0.3208 acc=0.8933 n=1293
+46006 best K on validation: 4
+46006 train: H0=1.5850 H1=0.3165 I=1.2685 (n=6143)
+46006 shuffle control (K=4) test CE=1.4330
+46006 wave heights under 44013 thresholds class share: [0.0, 0.0068, 0.9932]
+46006 edge entropy under 44013 thresholds: 0.0590 bits (vs own-tertile 1.5850)
+zero-adapt transfer 44013->46006 K=0 | CE=1.5766 acc=0.9932 n=8776
+zero-adapt transfer 44013->46006 K=1 | CE=0.0763 acc=0.9979 n=8767
+zero-adapt transfer 44013->46006 K=4 | CE=0.0566 acc=0.9977 n=8740
+paired (44013-threshold, 46006 test segment) K=0 | transfer=1.5765 local=0.0144 mean_gap=1.5621 | MBB 95% CI None | diff_std=0.00000 | n=1317
+paired (44013-threshold, 46006 test segment) K=1 | transfer=0.0667 local=0.0024 mean_gap=0.0643 | MBB 95% CI [0.06432247315065616, 0.06432247315065616] | diff_std=0.00000 | n=1315
+paired (44013-threshold, 46006 test segment) K=4 | transfer=0.0466 local=0.0019 mean_gap=0.0447 | MBB 95% CI [0.04469575581129514, 0.04469575581129514] | diff_std=0.00000 | n=1309
+========================================================================
+Wrote cross_station_results.json
